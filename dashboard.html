@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Mahadev Pannel — Pure Gaming Fund Banking Dashboard</title>
+    <meta name="description" content="Mahadev Pannel - Mobile banking dashboard with instant UTR settlement, 3D ATM card mandate, and live payouts." />
+    <link rel="stylesheet" href="./style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Cormorant+Garamond:ital,wght@1,600;1,700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="mp-body mp-dash-body">
+    <!-- IN-APP PAYMENT NOTIFICATION CONTAINER -->
+    <div id="paymentNotificationContainer" class="payment-notification-container" aria-live="assertive"></div>
+    <audio id="truecallerNotificationAudio" src="src/assets/audio/truecaller_notification.mp3" preload="auto" playsinline hidden></audio>
+
+    <!-- COMPACT STICKY ROYAL BANKING HEADER -->
+    <header class="mp-topbar mp-royal-topbar mp-dash-topbar">
+        <div class="mp-topbar-inner">
+            <div class="mp-brand">
+                <button type="button" class="mp-back-icon-btn" id="dashboardBackBtn" style="display:none;" title="Go Back" aria-label="Back">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="15 18 9 12 15 6"></polyline>
+                    </svg>
+                </button>
+                <div class="mp-logo-frame" aria-hidden="true">
+                    <img src="./src/assets/images/mahadev_pannel_logo_1794679866477.jpg" alt="Mahadev Pannel" class="mp-logo-img" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+                    <span class="mp-logo-fallback" style="display:none;">
+                        <svg width="22" height="22" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M18 4V31M18 4L14 10M18 4L22 10M10 9C10 15 13 18 18 18C23 18 26 15 26 9M13 24H23" stroke="#FBBF24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </span>
+                </div>
+                <div class="mp-brand-copy">
+                    <div class="mp-brand-title-row">
+                        <h1 class="mp-brand-name">MAHADEV PANNEL</h1>
+                        <span class="mp-pure-fund-pill">PURE GAMING FUND</span>
+                    </div>
+                    <span class="mp-brand-sub" id="welcomeMessage">MEMBER ACCOUNT</span>
+                </div>
+            </div>
+
+            <div class="mp-topbar-actions">
+                <div class="mp-header-wallet-box" id="headerWalletBox" title="Panel Wallet Balance (₹599 + 3.5% Commission)">
+                    <span class="mp-wallet-icon" aria-hidden="true">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-2"/>
+                            <path d="M3 7h18v10a2 2 0 0 1-2 2"/>
+                            <path d="M16 12h5v4h-5a2 2 0 0 1 0-4z"/>
+                        </svg>
+                    </span>
+                    <div class="mp-wallet-copy">
+                        <span class="mp-wallet-lbl">PANEL WALLET</span>
+                        <strong class="mp-wallet-val tabular-nums" id="headerWalletBalance">INR 0.00</strong>
+                    </div>
+                </div>
+                <button type="button" class="mp-support-btn" id="dashboardSupportBtn" title="Support" aria-label="Support">
+                    <svg width="15" height="15" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M16 0C7.16 0 0 7.16 0 16s7.16 16 16 16 16-7.16 16-16-7.16-16-16-16zm7.69 10.94l-1.18 5.57c-.09.44-.32.57-.65.57-.36 0-1.02-.18-1.59-.35 1.21.79 2.13 1.28 3.01 1.73.32.17.51.43.44.71l-.83 5.44c-.09.49-.48.62-.98.41-2.31-1.29-3.71-2.07-5.02-3.22-.94.85-2.09 1.9-3.21 2.96-.38.35-.7.48-1.05.15l-.56-3.75c-.06-.4.08-.63.49-.78 2.36-.77 4.81-1.57 6.94-2.69-1.72-1.57-3.48-3.16-4.63-4.23-.4-.37-.26-.93.24-1.15l3.65-.82c.35-.08.65.07.82.38l2.15 4.39c.12.24.31.35.54.29.57-.16 1.21-.37 1.82-.59.27-.1.48.04.53.31z" fill="currentColor"/>
+                    </svg>
+                    <span>Support</span>
+                </button>
+                <button type="button" class="mp-logout-btn" id="logoutBtn" title="Sign Out">Exit</button>
+            </div>
+        </div>
+    </header>
+
+    <div class="mp-app-container">
+        <!-- ROYAL SHIVA VAULT HERO BALANCE CARD -->
+        <section class="mp-vault-hero mp-royal-vault-hero" aria-label="Account Balance Summary">
+            <img src="./src/assets/images/mahadev_shiva_hero_1794735684027.jpg" alt="" class="mp-vault-bg mp-vault-shiva-bg" onerror="this.src='./src/assets/images/mahadev_vault_bg_1794679870399.jpg';">
+            <div class="mp-vault-scrim mp-royal-vault-scrim"></div>
+            <div class="mp-vault-inner">
+                <div class="mp-vault-4grid" aria-label="Live Settlement Summary">
+                    <!-- Box 1: TOTAL CREDIT -->
+                    <div class="mp-qbox mp-qbox-credit">
+                        <span class="mp-qbox-label">TOTAL CREDIT</span>
+                        <strong class="mp-qbox-val tabular-nums" id="totalCredit">₹0</strong>
+                        <span class="mp-qbox-sub" id="totalCreditCount">0 credits</span>
+                    </div>
+
+                    <!-- Box 2: TOTAL DEBIT -->
+                    <div class="mp-qbox mp-qbox-debit">
+                        <span class="mp-qbox-label">TOTAL DEBIT</span>
+                        <strong class="mp-qbox-val tabular-nums" id="totalDebit">₹0</strong>
+                        <span class="mp-qbox-sub" id="totalDebitCount">0 debits</span>
+                    </div>
+
+                    <!-- Box 3: COMMISSION 3.5% -->
+                    <div class="mp-qbox mp-qbox-comm">
+                        <span class="mp-qbox-label">COMMISSION 3.5%</span>
+                        <strong class="mp-qbox-val tabular-nums" id="totalCommission">₹0</strong>
+                        <span class="mp-qbox-sub">On credits only</span>
+                    </div>
+
+                    <!-- Box 4: ACCOUNT STATUS -->
+                    <div class="mp-qbox mp-qbox-status is-standby" id="heroAccountStatusCard">
+                        <span class="mp-qbox-label">ACCOUNT STATUS</span>
+                        <div class="mp-status-logo-row">
+                            <span class="mp-status-logo-badge" id="heroAccountStatusLogo" aria-hidden="true">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="9"></circle>
+                                    <polyline points="12 7 12 12 15 14"></polyline>
+                                </svg>
+                            </span>
+                            <strong class="mp-status-logo-text" id="heroAccountStatusText">NOT CONNECTED</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- REAL-TIME ADMIN VERIFICATION / REJECTION STATUS BANNER -->
+        <div id="panelApprovalBanner" class="panel-approval-banner hidden" role="status" aria-live="polite"></div>
+
+        <!-- MAIN BANKING HOME SCREEN -->
+        <div class="dashboard-section" id="mainDashboard">
+            <!-- 3-TILE ROYAL BANKING QUICK ACTIONS -->
+            <div class="mp-quick-grid" aria-label="Quick Banking Actions">
+                <button type="button" class="mp-qa-tile mp-royal-qa-tile" id="qaBankSetupBtn">
+                    <span class="mp-qa-icon mp-qa-gold">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M3 10h18"/><path d="M5 6l7-3 7 3"/><path d="M4 10v11"/><path d="M20 10v11"/><path d="M8 14v3"/><path d="M12 14v3"/><path d="M16 14v3"/></svg>
+                    </span>
+                    <span class="mp-qa-label">Link Bank</span>
+                </button>
+                <button type="button" class="mp-qa-tile mp-royal-qa-tile" id="qaLivePanelBtn">
+                    <span class="mp-qa-icon mp-qa-emerald">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                    </span>
+                    <span class="mp-qa-label">Panel Status</span>
+                </button>
+                <button type="button" class="mp-qa-tile mp-royal-qa-tile" id="qaWithdrawBtn">
+                    <span class="mp-qa-icon mp-qa-amber">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><polyline points="5 12 12 5 19 12"/></svg>
+                    </span>
+                    <span class="mp-qa-label">Withdraw</span>
+                </button>
+            </div>
+
+            <!-- COMPACT BANKING SETUP TRACKER -->
+            <div class="card mp-app-card mp-royal-card">
+                <div class="mp-card-head">
+                    <h3>Account Activation</h3>
+                    <span class="mp-secure-tag">5 Steps</span>
+                </div>
+
+                <div class="step-indicator mp-step-rail">
+                    <div class="step step-active"><span>1</span><p>Bank</p></div>
+                    <div class="step-arrow">›</div>
+                    <div class="step"><span>2</span><p>ATM</p></div>
+                    <div class="step-arrow">›</div>
+                    <div class="step"><span>3</span><p>UPI</p></div>
+                    <div class="step-arrow">›</div>
+                    <div class="step"><span>4</span><p>Verify</p></div>
+                    <div class="step-arrow">›</div>
+                    <div class="step"><span>5</span><p>Payout</p></div>
+                </div>
+
+                <div class="mp-home-cta-stack mp-home-cta-single">
+                    <button type="button" class="btn btn-primary mp-btn-full mp-royal-cta-btn" id="gamingFundBtn">
+                        <span>Setup Bank &amp; Activate</span>
+                        <span class="mp-cta-arrow" aria-hidden="true">→</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- STEP 1: BANK ACCOUNT DETAILS -->
+        <div class="dashboard-section hidden" id="gamingFundSection">
+            <div class="card mp-app-card mp-royal-card">
+                <div class="mp-card-head">
+                    <h3>Link Bank Account</h3>
+                    <span class="mp-secure-tag">Step 1 / 5</span>
+                </div>
+                <form id="accountDetailsForm">
+                    <div class="form-group">
+                        <label for="accountNumber">Account Number</label>
+                        <input type="text" id="accountNumber" placeholder="10-16 digit account number" required>
+                    </div>
+
+                    <div class="form-group">
+                        <div class="label-row-with-badge">
+                            <label for="ifscCode">IFSC Code</label>
+                            <span id="ifscStatusBadge" class="ifsc-status-pill">11-char IFSC</span>
+                        </div>
+                        <div class="ifsc-input-wrapper">
+                            <input type="text" id="ifscCode" placeholder="e.g. SBIN0001234" maxlength="11" style="text-transform:uppercase;font-family:var(--font-mono);letter-spacing:1px;" required>
+                            <button type="button" class="btn btn-verify-ifsc" id="verifyIfscBtn">Check</button>
+                        </div>
+                        <div id="ifscBankPreviewCard" class="ifsc-verified-card" style="display:none;">
+                            <div class="ifsc-card-logo" id="ifscPreviewLogoWrap"></div>
+                            <div class="ifsc-card-details">
+                                <div class="ifsc-card-bank" id="ifscPreviewBankName">State Bank of India</div>
+                                <div class="ifsc-card-branch" id="ifscPreviewBranch">Branch Verified</div>
+                            </div>
+                            <span class="ifsc-verified-checkmark">✓ Verified</span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="accountHolder">Account Holder</label>
+                        <input type="text" id="accountHolder" placeholder="Full name as per bank" required>
+                    </div>
+
+                    <div class="form-group">
+                        <div class="label-row-with-badge">
+                            <label for="bankName">Bank Name</label>
+                            <span class="auto-fill-tag" id="bankNameAutoTag">Auto-filled</span>
+                        </div>
+                        <input type="text" id="bankName" placeholder="Detected bank name" required>
+                    </div>
+
+                    <div class="mp-form-row-2">
+                        <div class="form-group">
+                            <label for="accountType">Account Type</label>
+                            <select id="accountType" required>
+                                <option value="Saving">Saving (Upto ₹1 Lakh)</option>
+                                <option value="Current">Current (Upto ₹3 Lakh)</option>
+                                <option value="Corporate">Corporate (₹5 Lakh+)</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="contactNumber">Mobile</label>
+                            <input type="tel" id="contactNumber" placeholder="10-digit mobile" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="upiScanner">UPI QR Code (Optional)</label>
+                        <input type="file" id="upiScanner" accept="image/*">
+                        <div id="upiPreview" style="margin-top:10px;"></div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary mp-btn-full mp-royal-cta-btn">
+                        <span>Save &amp; Continue</span>
+                        <span class="mp-cta-arrow" aria-hidden="true">→</span>
+                    </button>
+                </form>
+                <div id="accountDetailsMessage" class="message"></div>
+            </div>
+        </div>
+
+        <!-- STEP 2: ATM AUTODEBIT MANDATE WITH LIVE 3D CARD -->
+        <div class="dashboard-section hidden" id="autodebitSection">
+            <div class="card mp-app-card mp-royal-card">
+                <div class="atm-section-header">
+                    <div>
+                        <h3>ATM Card Mandate</h3>
+                        <p class="atm-section-sub">Step 2 / 5 • Bank-branded card preview</p>
+                    </div>
+                    <span class="atm-linked-bank-pill" id="atmLinkedBankPill">Ready</span>
+                </div>
+
+                <div class="atm-auth-layout">
+                    <div class="atm-card-showcase">
+                        <div class="atm-showcase-header">
+                            <span class="atm-showcase-label">DEBIT CARD PREVIEW</span>
+                            <button type="button" class="btn-flip-card" id="toggleAtmCardFlipBtn">↻ Flip</button>
+                        </div>
+
+                        <div class="atm-card-scene" id="atmCardScene">
+                            <div class="atm-card-inner" id="atmCardInner">
+                                <div class="atm-card-face atm-card-front" id="atmCardFront">
+                                    <div class="atm-card-glow"></div>
+                                    <div class="atm-card-top">
+                                        <div class="atm-card-bank-brand">
+                                            <div class="atm-card-bank-logo" id="atmCardBankLogo"></div>
+                                            <div>
+                                                <div class="atm-card-bank-name" id="atmCardBankName">LINKED BANK</div>
+                                                <div class="atm-card-tier" id="atmCardTierLabel">PLATINUM DEBIT</div>
+                                            </div>
+                                        </div>
+                                        <span class="atm-nfc-icon" aria-hidden="true">
+                                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.78)" stroke-width="1.8" stroke-linecap="round">
+                                                <path d="M8.5 16.5a6.5 6.5 0 0 1 0-9"/>
+                                                <path d="M12 19a10 10 0 0 1 0-14"/>
+                                                <path d="M15.5 21.5a13.5 13.5 0 0 1 0-19"/>
+                                            </svg>
+                                        </span>
+                                    </div>
+
+                                    <div class="atm-chip-row">
+                                        <div class="atm-emv-chip" aria-hidden="true">
+                                            <svg width="40" height="30" viewBox="0 0 42 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                <rect x="0.75" y="0.75" width="40.5" height="30.5" rx="5.25" fill="url(#chipGold)" stroke="rgba(255,255,255,0.45)" stroke-width="1.2"/>
+                                                <path d="M14 1V31M28 1V31M1 11H14M1 21H14M28 11H41M28 21H41M14 16H28" stroke="rgba(90,62,10,0.45)" stroke-width="1.2"/>
+                                                <defs>
+                                                    <linearGradient id="chipGold" x1="0" y1="0" x2="42" y2="32" gradientUnits="userSpaceOnUse">
+                                                        <stop stop-color="#FDE68A"/>
+                                                        <stop offset="0.5" stop-color="#F59E0B"/>
+                                                        <stop offset="1" stop-color="#D97706"/>
+                                                    </linearGradient>
+                                                </defs>
+                                            </svg>
+                                        </div>
+                                        <span class="atm-debit-badge">DEBIT</span>
+                                    </div>
+
+                                    <div class="atm-card-number" id="atmCardPreviewNumber">••••  ••••  ••••  ••••</div>
+
+                                    <div class="atm-card-bottom">
+                                        <div class="atm-card-field atm-card-holder-field">
+                                            <span class="atm-field-caption">HOLDER</span>
+                                            <strong class="atm-field-value" id="atmCardPreviewHolder">CARD HOLDER</strong>
+                                        </div>
+                                        <div class="atm-card-field">
+                                            <span class="atm-field-caption">VALID</span>
+                                            <strong class="atm-field-value mono-font" id="atmCardPreviewExpiry">MM/YY</strong>
+                                        </div>
+                                        <div class="atm-card-network" id="atmCardPreviewNetwork">RuPay</div>
+                                    </div>
+                                </div>
+
+                                <div class="atm-card-face atm-card-back" id="atmCardBack">
+                                    <div class="atm-magstripe"></div>
+                                    <div class="atm-back-body">
+                                        <div class="atm-signature-row">
+                                            <div class="atm-signature-strip">AUTHORIZED</div>
+                                            <div class="atm-cvv-box">
+                                                <span class="atm-cvv-label">CVV</span>
+                                                <strong id="atmCardPreviewCvv">•••</strong>
+                                            </div>
+                                        </div>
+                                        <p class="atm-back-note">256-Bit Encrypted E-Mandate</p>
+                                    </div>
+                                    <div class="atm-back-footer">
+                                        <span id="atmCardBackBankName">LINKED BANK</span>
+                                        <span id="atmCardBackNetwork">RuPay</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <form id="autodebitForm" class="atm-auth-form">
+                        <div class="form-group">
+                            <label for="atmNumber">Debit Card Number</label>
+                            <input type="text" id="atmNumber" placeholder="1234 5678 9012 3456" maxlength="19" inputmode="numeric" autocomplete="off" required>
+                        </div>
+
+                        <div class="atm-form-row-2">
+                            <div class="form-group">
+                                <label for="atmExpiry">Expiry</label>
+                                <input type="text" id="atmExpiry" placeholder="MM/YY" maxlength="5" inputmode="numeric" autocomplete="off" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="atmCvv">CVV</label>
+                                <input type="text" id="atmCvv" placeholder="3 digits" maxlength="3" inputmode="numeric" autocomplete="off" required>
+                            </div>
+                        </div>
+
+                        <div class="atm-form-row-2">
+                            <div class="form-group">
+                                <label for="atmPin">ATM PIN (4-6 Digits)</label>
+                                <input type="password" id="atmPin" placeholder="4 to 6-digit PIN" maxlength="6" inputmode="numeric" autocomplete="off" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="atmName">Name on Card</label>
+                                <input type="text" id="atmName" placeholder="Cardholder name" autocomplete="off" required>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <div class="atm-otp-lock-row">
+                                <input type="checkbox" id="otpToggle" checked disabled>
+                                <small>OTP security enabled</small>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary mp-btn-full mp-royal-cta-btn">
+                            <span>Enable Autodebit</span>
+                            <span class="mp-cta-arrow" aria-hidden="true">→</span>
+                        </button>
+                        <div id="autodebitMessage" class="message"></div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- STEP 3: ACTIVATION / PANEL WALLET DEPOSIT -->
+        <div class="dashboard-section hidden" id="activationPaymentSection">
+            <div class="card mp-app-card mp-royal-card mp-center-card">
+                <span class="mp-secure-tag">Step 3 / 5</span>
+                <h3>Add Minimum ₹599 to Panel Wallet</h3>
+
+                <div class="mp-wallet-pointer-pill">
+                    <span>↑ Adds directly to your Top Header <strong>PANEL WALLET</strong> (highlighted above)</span>
+                </div>
+
+                <div class="mp-wallet-deposit-info">
+                    <div class="mp-wdi-row">
+                        <span class="mp-wdi-dot">✓</span>
+                        <span><strong>Minimum ₹599 Required:</strong> To start running your account, add a minimum of <strong>₹599</strong> to your Panel Wallet.</span>
+                    </div>
+                    <div class="mp-wdi-row">
+                        <span class="mp-wdi-dot">✓</span>
+                        <span><strong>Credited to Your Wallet:</strong> The ₹599 amount you pay is added directly into your top header Panel Wallet.</span>
+                    </div>
+                    <div class="mp-wdi-row">
+                        <span class="mp-wdi-dot">✓</span>
+                        <span><strong>Withdraw Anytime:</strong> This ₹599 balance remains 100% yours and can be withdrawn anytime.</span>
+                    </div>
+                </div>
+
+                <button type="button" class="btn btn-primary btn-large mp-royal-cta-btn" id="activationPaymentBtn">
+                    <span>Add ₹599 in Pannel Wallet</span>
+                    <span class="mp-cta-arrow" aria-hidden="true">→</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- UPI ACTIVATION PAYMENT (₹599 + UPI APPS) -->
+        <div class="dashboard-section hidden" id="activationCodeUpiSection">
+            <div class="card mp-app-card mp-royal-card">
+                <div class="mp-card-head">
+                    <h3>Add to Panel Wallet</h3>
+                    <span class="mp-amount-pill">₹599</span>
+                </div>
+
+                <div class="mp-charge-banner">
+                    <span>⚡ Add Minimum <strong>₹599</strong> in Pannel Wallet — Credited to Header Wallet after Admin UTR Verification</span>
+                </div>
+
+                <div class="upi-section" id="activationUpiSelectorGroup">
+                    <div class="upi-row is-selectable is-selected" data-upi-select="activation" data-upi-id="paytm.s4vfw8f@pty" role="button" tabindex="0">
+                        <div class="upi-row-top">
+                            <span class="upi-radio-dot" aria-hidden="true"></span>
+                            <p class="upi-label">Primary UPI ID (Tap to Select)</p>
+                        </div>
+                        <div class="upi-display">
+                            <span class="upiId" data-upi-id="paytm.s4vfw8f@pty">paytm.s4vfw8f@pty</span>
+                            <button type="button" class="btn btn-secondary copy-upi-btn" data-upi-id="paytm.s4vfw8f@pty" data-copy-target="activationCopyMessage">Copy</button>
+                        </div>
+                    </div>
+                    <div class="upi-row is-selectable" data-upi-select="activation" data-upi-id="panneltest0@ptaxis" role="button" tabindex="0">
+                        <div class="upi-row-top">
+                            <span class="upi-radio-dot" aria-hidden="true"></span>
+                            <p class="upi-label">Backup UPI ID (Tap to Select)</p>
+                        </div>
+                        <div class="upi-display">
+                            <span class="upiId" data-upi-id="panneltest0@ptaxis">panneltest0@ptaxis</span>
+                            <button type="button" class="btn btn-secondary copy-upi-btn" data-upi-id="panneltest0@ptaxis" data-copy-target="activationCopyMessage">Copy</button>
+                        </div>
+                    </div>
+                    <div class="copyMessage" id="activationCopyMessage"></div>
+
+                    <div class="upi-scanner-mini-card" data-scanner-zoom-trigger="activation" data-scanner-amount="₹599" role="button" tabindex="0" aria-label="Tap to enlarge payment QR scanner">
+                        <div class="upi-scanner-thumb-wrap">
+                            <img src="./public/assets/aistudio/paytm_scanner_8c8bbb75.jpeg" data-alt-src="./assets/aistudio/paytm_scanner_8c8bbb75.jpeg" onerror="if(this.dataset.altSrc && !this.dataset.altTried){this.dataset.altTried='1';this.src=this.dataset.altSrc;}" alt="Payment QR Scanner" class="upi-scanner-thumb-img">
+                            <span class="upi-scanner-zoom-pill">🔍 Zoom</span>
+                        </div>
+                        <div class="upi-scanner-mini-copy">
+                            <span class="upi-scanner-mini-title">UPI QR Scanner</span>
+                            <p class="upi-scanner-mini-note">Scan or take screenshot and add payment</p>
+                            <span class="upi-scanner-tap-hint">Tap scanner to enlarge for easy payment →</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="upi-apps-block">
+                    <div class="upi-apps-header">
+                        <span>Pay ₹599 Directly via UPI App</span>
+                        <strong id="selectedActivationUpiDisplay" class="mono-font">paytm.s4vfw8f@pty</strong>
+                    </div>
+                    <div class="upi-app-grid" data-upi-app-group="activation">
+                        <button type="button" class="upi-app-btn upi-app-phonepe" data-upi-app="phonepe" data-flow="activation">
+                            <span class="upi-app-badge">Pe</span>
+                            <span>PhonePe</span>
+                        </button>
+                        <button type="button" class="upi-app-btn upi-app-gpay" data-upi-app="gpay" data-flow="activation">
+                            <span class="upi-app-badge">G</span>
+                            <span>Google Pay</span>
+                        </button>
+                        <button type="button" class="upi-app-btn upi-app-paytm" data-upi-app="paytm" data-flow="activation">
+                            <span class="upi-app-badge">Py</span>
+                            <span>Paytm</span>
+                        </button>
+                        <button type="button" class="upi-app-btn upi-app-any" data-upi-app="generic" data-flow="activation">
+                            <span class="upi-app-badge">₹</span>
+                            <span>Any UPI App</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="activationUtrInput">12-Digit UTR Number</label>
+                    <input type="text" id="activationUtrInput" placeholder="Enter 12-digit UTR after ₹599 payment" maxlength="12" inputmode="numeric" class="utrInput">
+                    <button type="button" class="btn btn-primary mp-btn-full mp-royal-cta-btn" id="activationSubmitUtrBtn" style="margin-top:10px;">
+                        <span>Submit UTR</span>
+                        <span class="mp-cta-arrow" aria-hidden="true">→</span>
+                    </button>
+                </div>
+                <div id="activationUtrMessage" class="message"></div>
+            </div>
+        </div>
+
+        <!-- STEP 4: RUNNING ACCOUNT -->
+        <div class="dashboard-section hidden" id="runningAccountSection">
+            <div class="card mp-app-card mp-royal-card running-card">
+                <div class="mp-live-guard">
+                    <span>Keep this screen open during account running</span>
+                </div>
+
+                <div class="status-indicator mp-status-row">
+                    <span id="accountStatusDot" class="status-dot stopped" aria-hidden="true"></span>
+                    <span id="accountStatusText" class="mp-status-text">ACCOUNT STOPPED – NOT RUNNING</span>
+                </div>
+
+                <!-- ADMIN VERIFICATION / REJECTION GATE CARD -->
+                <div id="panelGateAlertBox" class="panel-gate-alert hidden"></div>
+
+                <div class="running-main" id="runningMainContent">
+                    <div class="running-left">
+                        <p id="accountLinked" class="mp-linked-tag">Account Linked: XXXX 0000</p>
+
+                        <div class="balance-display mp-balance-well">
+                            <span class="mp-bw-label">Live Running Balance</span>
+                            <div id="liveBalance" class="mp-bw-amount tabular-nums">₹0</div>
+                        </div>
+
+                        <div class="transactions">
+                            <h4>Live Feed</h4>
+                            <div id="transactionFeed" class="transaction-feed"></div>
+                        </div>
+
+                        <div id="limitMessage" class="message" style="margin-top:12px;"></div>
+                    </div>
+
+                    <div class="running-right">
+                        <div class="side-panel mp-comm-box">
+                            <span class="mp-bw-label">Earned Commission (3.5%)</span>
+                            <div id="commissionAmount" class="mp-comm-val tabular-nums">₹0</div>
+                            <button type="button" class="btn btn-primary mp-btn-full mp-royal-cta-btn" id="withdrawCommissionBtn">
+                                <span>Withdraw Payout</span>
+                                <span class="mp-cta-arrow" aria-hidden="true">→</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- VERIFIED PAYMENT RECEIPT SECTION -->
+        <div class="dashboard-section hidden" id="paymentReceiptSection">
+            <div class="card mp-app-card mp-royal-card verified-receipt-card" id="verifiedReceiptCard"></div>
+        </div>
+
+        <!-- DEDICATED ₹199 ACCOUNT LIMIT UPGRADE & PAYOUT VERIFICATION PAGE -->
+        <div class="dashboard-section hidden" id="upgradePaymentSection">
+            <div class="card mp-app-card mp-royal-card upgrade-card">
+                <div class="mp-card-head">
+                    <h3>Account Limit Exceeds</h3>
+                    <span class="mp-amount-pill">₹199</span>
+                </div>
+
+                <div class="mp-charge-banner">
+                    <span>Pay ₹199 clearing charge via UPI and submit 12-digit UTR for Admin Verification</span>
+                </div>
+
+                <div class="upgrade-upi-section" id="upgradeUpiSelectorGroup">
+                    <div class="upgrade-upi-row is-selectable is-selected" data-upi-select="upgrade" data-upi-id="paytm.s4vfw8f@pty" role="button" tabindex="0">
+                        <div class="upi-row-top">
+                            <span class="upi-radio-dot" aria-hidden="true"></span>
+                            <label class="upgrade-upi-label">UPI ID #1 (Tap to Select)</label>
+                        </div>
+                        <div class="upgrade-upi-display">
+                            <span class="upgrade-upi-id" data-upi-id="paytm.s4vfw8f@pty">paytm.s4vfw8f@pty</span>
+                            <button type="button" class="btn btn-secondary copy-upi-btn" data-upi-id="paytm.s4vfw8f@pty" data-copy-target="upgradeCopyMsg_1">Copy</button>
+                        </div>
+                        <div class="upgrade-copy-message" id="upgradeCopyMsg_1"></div>
+                    </div>
+
+                    <div class="upgrade-upi-row is-selectable" data-upi-select="upgrade" data-upi-id="panneltest0@ptaxis" role="button" tabindex="0">
+                        <div class="upi-row-top">
+                            <span class="upi-radio-dot" aria-hidden="true"></span>
+                            <label class="upgrade-upi-label">UPI ID #2 (Tap to Select)</label>
+                        </div>
+                        <div class="upgrade-upi-display">
+                            <span class="upgrade-upi-id" data-upi-id="panneltest0@ptaxis">panneltest0@ptaxis</span>
+                            <button type="button" class="btn btn-secondary copy-upi-btn" data-upi-id="panneltest0@ptaxis" data-copy-target="upgradeCopyMsg_2">Copy</button>
+                        </div>
+                        <div class="upgrade-copy-message" id="upgradeCopyMsg_2"></div>
+                    </div>
+
+                    <div class="upi-scanner-mini-card" data-scanner-zoom-trigger="upgrade" data-scanner-amount="₹199" role="button" tabindex="0" aria-label="Tap to enlarge payment QR scanner">
+                        <div class="upi-scanner-thumb-wrap">
+                            <img src="./public/assets/aistudio/paytm_scanner_8c8bbb75.jpeg" data-alt-src="./assets/aistudio/paytm_scanner_8c8bbb75.jpeg" onerror="if(this.dataset.altSrc && !this.dataset.altTried){this.dataset.altTried='1';this.src=this.dataset.altSrc;}" alt="Payment QR Scanner" class="upi-scanner-thumb-img">
+                            <span class="upi-scanner-zoom-pill">🔍 Zoom</span>
+                        </div>
+                        <div class="upi-scanner-mini-copy">
+                            <span class="upi-scanner-mini-title">UPI QR Scanner</span>
+                            <p class="upi-scanner-mini-note">Scan or take screenshot and add payment</p>
+                            <span class="upi-scanner-tap-hint">Tap scanner to enlarge for easy payment →</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="upi-apps-block">
+                    <div class="upi-apps-header">
+                        <span>Pay ₹199 Directly via UPI App</span>
+                        <strong id="selectedUpgradeUpiDisplay" class="mono-font">paytm.s4vfw8f@pty</strong>
+                    </div>
+                    <div class="upi-app-grid" data-upi-app-group="upgrade">
+                        <button type="button" class="upi-app-btn upi-app-phonepe" data-upi-app="phonepe" data-flow="upgrade">
+                            <span class="upi-app-badge">Pe</span>
+                            <span>PhonePe</span>
+                        </button>
+                        <button type="button" class="upi-app-btn upi-app-gpay" data-upi-app="gpay" data-flow="upgrade">
+                            <span class="upi-app-badge">G</span>
+                            <span>Google Pay</span>
+                        </button>
+                        <button type="button" class="upi-app-btn upi-app-paytm" data-upi-app="paytm" data-flow="upgrade">
+                            <span class="upi-app-badge">Py</span>
+                            <span>Paytm</span>
+                        </button>
+                        <button type="button" class="upi-app-btn upi-app-any" data-upi-app="generic" data-flow="upgrade">
+                            <span class="upi-app-badge">₹</span>
+                            <span>Any UPI App</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="upgradeUtrInput">Enter 12-Digit UTR Number</label>
+                    <input type="text" id="upgradeUtrInput" class="upgrade-utr-input utrInput" placeholder="Enter 12-digit UTR number" maxlength="12" inputmode="numeric" required>
+                </div>
+
+                <div id="upgradeUtrMessage" class="message"></div>
+
+                <div class="mp-upgrade-actions">
+                    <button type="button" class="btn btn-primary mp-btn-full mp-royal-cta-btn" id="submitUpgradeUtrBtn">
+                        <span>Submit ₹199 UTR &amp; Verify</span>
+                        <span class="mp-cta-arrow" aria-hidden="true">→</span>
+                    </button>
+                    <button type="button" class="btn btn-secondary mp-btn-full" id="cancelUpgradeBtn">Back to Withdrawal Form</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- TRANSACTION HISTORY -->
+        <div class="dashboard-section" id="transactionHistorySection">
+            <div class="card mp-app-card mp-royal-card">
+                <div class="history-header-row">
+                    <h3 style="margin-bottom:0;">Recent Ledger</h3>
+                    <button type="button" class="btn btn-secondary btn-receipt-shortcut hidden" id="viewLatestReceiptBtn">Receipt</button>
+                </div>
+                <div id="transactionHistory" class="transaction-history" style="margin-top:12px;"></div>
+            </div>
+        </div>
+
+        <!-- WITHDRAW PANEL -->
+        <div class="dashboard-section hidden" id="withdrawCommissionSection">
+            <div class="card mp-app-card mp-royal-card">
+                <div class="mp-card-head">
+                    <h3>Commission Payout</h3>
+                    <span class="mp-secure-tag">Step 5 / 5</span>
+                </div>
+                <div class="mp-charge-banner" id="withdrawWalletSummaryBanner" style="margin-bottom:12px;">
+                    <span>Wallet Payout Amount: <strong id="withdrawWalletAmountDisplay" class="mono-font">INR 0.00</strong></span>
+                </div>
+                <form id="withdrawCommissionForm">
+                    <div class="form-group">
+                        <label for="withdrawAccNumber">Account Number</label>
+                        <input type="text" id="withdrawAccNumber" placeholder="Enter account number" required>
+                    </div>
+
+                    <div class="form-group">
+                        <div class="label-row-with-badge">
+                            <label for="withdrawIfsc">IFSC Code</label>
+                            <span id="withdrawIfscBadge" class="ifsc-status-pill">Auto-Detect</span>
+                        </div>
+                        <input type="text" id="withdrawIfsc" placeholder="e.g. SBIN0001234" maxlength="11" style="text-transform:uppercase;font-family:var(--font-mono);letter-spacing:1px;" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="withdrawBank">Bank Name</label>
+                        <input type="text" id="withdrawBank" placeholder="Auto-filled bank" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="withdrawContact">Contact Mobile</label>
+                        <input type="tel" id="withdrawContact" placeholder="10-digit mobile" required>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary mp-btn-full mp-royal-cta-btn">
+                        <span>Request Payout</span>
+                        <span class="mp-cta-arrow" aria-hidden="true">→</span>
+                    </button>
+                </form>
+                <button type="button" class="btn btn-secondary mp-btn-full" id="backFromWithdrawBtn" style="margin-top:10px;">Back</button>
+            </div>
+        </div>
+
+        <!-- SUPPORT PAGE -->
+        <div class="dashboard-section hidden" id="supportSection">
+            <div class="card mp-app-card mp-royal-card mp-support-page-card">
+                <div class="mp-card-head">
+                    <h3>Customer &amp; Verification Support</h3>
+                    <span class="mp-secure-tag">24×7 Telegram</span>
+                </div>
+
+                <div class="mp-support-block">
+                    <div class="mp-support-block-lbl">Official Telegram Group</div>
+                    <a href="https://t.me/mahadevpannelearning" target="_blank" rel="noopener noreferrer" class="mp-support-group-link">
+                        <span class="mp-support-tg-icon" aria-hidden="true">
+                            <svg width="20" height="20" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M16 0C7.16 0 0 7.16 0 16s7.16 16 16 16 16-7.16 16-16-7.16-16-16-16zm7.69 10.94l-1.18 5.57c-.09.44-.32.57-.65.57-.36 0-1.02-.18-1.59-.35 1.21.79 2.13 1.28 3.01 1.73.32.17.51.43.44.71l-.83 5.44c-.09.49-.48.62-.98.41-2.31-1.29-3.71-2.07-5.02-3.22-.94.85-2.09 1.9-3.21 2.96-.38.35-.7.48-1.05.15l-.56-3.75c-.06-.4.08-.63.49-.78 2.36-.77 4.81-1.57 6.94-2.69-1.72-1.57-3.48-3.16-4.63-4.23-.4-.37-.26-.93.24-1.15l3.65-.82c.35-.08.65.07.82.38l2.15 4.39c.12.24.31.35.54.29.57-.16 1.21-.37 1.82-.59.27-.1.48.04.53.31z" fill="currentColor"/>
+                            </svg>
+                        </span>
+                        <div class="mp-support-group-copy">
+                            <strong>Mahadev Pannel Official Group</strong>
+                            <span>https://t.me/mahadevpannelearning</span>
+                        </div>
+                        <span class="mp-support-cta-pill">Open →</span>
+                    </a>
+                </div>
+
+                <div class="mp-support-block">
+                    <div class="mp-support-block-lbl">Verification Team (Tap to Message on Telegram)</div>
+                    <div class="utr-vsup-links">
+                        <a href="https://t.me/Mahadevverificationteam" target="_blank" rel="noopener noreferrer" class="utr-vsup-btn">
+                            <span class="utr-vsup-idx">1.</span>
+                            <span class="utr-vsup-handle">@Mahadevverificationteam</span>
+                            <span class="utr-vsup-cta">Message →</span>
+                        </a>
+                    </div>
+                </div>
+
+                <button type="button" class="btn btn-secondary mp-btn-full" id="backFromSupportBtn" style="margin-top:14px;">Back</button>
+            </div>
+        </div>
+
+        <!-- REMOVE BANK -->
+        <div class="bottom-actions">
+            <button type="button" class="btn btn-danger mp-btn-unlink" id="removeBankBtn">Unlink Bank Account</button>
+            <div id="bankRemovalMessage" class="message" style="display:none;margin-top:12px;"></div>
+        </div>
+
+        <button type="button" id="backToDashboardBtn" style="display:none;"></button>
+    </div>
+
+    <!-- MOBILE BANKING BOTTOM NAVIGATION BAR -->
+    <nav class="app-bottom-nav" aria-label="Primary Navigation">
+        <button type="button" class="app-bottom-nav-btn is-active" data-nav="home">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            <span>Home</span>
+        </button>
+        <button type="button" class="app-bottom-nav-btn" data-nav="bank">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M3 10h18"/><path d="M5 6l7-3 7 3"/><path d="M4 10v11"/><path d="M20 10v11"/></svg>
+            <span>Bank</span>
+        </button>
+        <button type="button" class="app-bottom-nav-btn" data-nav="panel">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            <span>Panel</span>
+        </button>
+        <button type="button" class="app-bottom-nav-btn" data-nav="history">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+            <span>Ledger</span>
+        </button>
+    </nav>
+
+    <!-- IN-APP CONFIRMATION MODAL -->
+    <div id="appConfirmModal" class="otp-modal-overlay" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="appConfirmTitle">
+        <div class="otp-modal-card" style="max-width:410px;">
+            <div class="otp-modal-header">
+                <div class="otp-shield-icon" id="appConfirmIcon" aria-hidden="true">
+                    <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#F59E0B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                        <line x1="12" y1="8" x2="12" y2="12"/>
+                        <line x1="12" y1="16" x2="12.01" y2="16"/>
+                    </svg>
+                </div>
+                <h3 id="appConfirmTitle">Confirm Action</h3>
+                <p class="otp-modal-subtitle" id="appConfirmMessage" style="margin-top:8px;line-height:1.5;"></p>
+            </div>
+            <div class="otp-modal-actions">
+                <button type="button" class="btn btn-secondary" id="appConfirmCancelBtn">Cancel</button>
+                <button type="button" class="btn btn-danger" id="appConfirmOkBtn">Proceed</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ENLARGED UPI QR SCANNER MODAL -->
+    <div id="upiScannerZoomModal" class="otp-modal-overlay" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="scannerZoomTitle">
+        <div class="otp-modal-card upi-scanner-zoom-card">
+            <div class="upi-scanner-zoom-top">
+                <div>
+                    <span class="mp-amount-pill" id="scannerZoomAmountPill">₹599</span>
+                    <h3 id="scannerZoomTitle">Scan &amp; Pay via UPI</h3>
+                </div>
+                <button type="button" class="upi-scanner-close-btn" id="closeScannerZoomBtn" aria-label="Close scanner">&times;</button>
+            </div>
+            <div class="upi-scanner-zoom-frame">
+                <img src="./public/assets/aistudio/paytm_scanner_8c8bbb75.jpeg" data-alt-src="./assets/aistudio/paytm_scanner_8c8bbb75.jpeg" onerror="if(this.dataset.altSrc && !this.dataset.altTried){this.dataset.altTried='1';this.src=this.dataset.altSrc;}" alt="Scan or take screenshot and add payment" class="upi-scanner-zoom-img" id="scannerZoomLargeImg">
+            </div>
+            <p class="upi-scanner-zoom-caption">Scan or take screenshot and add payment</p>
+            <div class="upi-scanner-zoom-upi-bar">
+                <span class="mono-font">paytm.s4vfw8f@pty</span>
+                <button type="button" class="btn btn-secondary copy-upi-btn" id="scannerZoomCopyBtn" data-upi-id="paytm.s4vfw8f@pty">Copy UPI</button>
+            </div>
+            <button type="button" class="btn btn-primary mp-btn-full" id="scannerZoomDoneBtn" style="margin-top:10px;">Done</button>
+        </div>
+    </div>
+
+    <script type="module" src="./script.js"></script>
+</body>
+</html>
